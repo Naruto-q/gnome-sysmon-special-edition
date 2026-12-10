@@ -1,0 +1,7 @@
+{
+  "uuid": "sysmon@local",
+  "name": "System Monitor · 特别版",
+  "description": "特别版：面板两行三列（箭头 | 网速 | CPU/内存），↑↓ 箭头严格对齐，面板字号 8–18px 可调。Shows CPU load, memory usage, download and upload throughput separately as a draggable floating widget, or in the panel.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "version": 7
+}

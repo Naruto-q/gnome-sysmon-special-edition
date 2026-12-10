@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.sysmon" path="/org/gnome/shell/extensions/sysmon/">
+    <key name="refresh-interval" type="i">
+      <default>5</default>
+      <range min="1" max="60"/>
+      <summary>Refresh interval</summary>
+      <description>Seconds between updates.</description>
+    </key>
+    <key name="m-threshold-k" type="i">
+      <default>500</default>
+      <range min="100" max="102400"/>
+      <summary>M threshold in K</summary>
+      <description>Below this many KiB/s the speed shows 0; above it the value shows in MiB/s.</description>
+    </key>
+    <key name="panel-enabled" type="b">
+      <default>false</default>
+      <summary>Show in panel</summary>
+      <description>Show the monitor as a text indicator in the top panel.</description>
+    </key>
+    <key name="floating-enabled" type="b">
+      <default>true</default>
+      <summary>Show floating widget</summary>
+      <description>Show the monitor as a draggable floating widget on the desktop.</description>
+    </key>
+    <key name="floating-x" type="i">
+      <default>-1</default>
+      <summary>Floating widget X</summary>
+      <description>Saved horizontal position. Negative means auto-place.</description>
+    </key>
+    <key name="floating-y" type="i">
+      <default>-1</default>
+      <summary>Floating widget Y</summary>
+      <description>Saved vertical position. Negative means auto-place.</description>
+    </key>
+    <key name="floating-opacity" type="i">
+      <default>60</default>
+      <range min="10" max="100"/>
+      <summary>Background opacity</summary>
+      <description>Opacity of the floating widget background, in percent.</description>
+    </key>
+    <key name="weather-enabled" type="b">
+      <default>true</default>
+      <summary>Show weather</summary>
+      <description>Show local temperature and condition on the floating widget.</description>
+    </key>
+    <key name="weather-city" type="s">
+      <default>'Beijing'</default>
+      <summary>Weather city</summary>
+      <description>City name for wttr.in, e.g. Qingdao, Beijing, Shanghai. Ignored when lat/lon are set.</description>
+    </key>
+    <key name="weather-lat" type="d">
+      <default>0.0</default>
+      <summary>Weather latitude</summary>
+      <description>Latitude for wttr.in coordinate query. When lat/lon are non-zero, they override the city.</description>
+    </key>
+    <key name="weather-lon" type="d">
+      <default>0.0</default>
+      <summary>Weather longitude</summary>
+      <description>Longitude for wttr.in coordinate query. When lat/lon are non-zero, they override the city.</description>
+    </key>
+    <key name="weather-refresh-min" type="i">
+      <default>60</default>
+      <range min="5" max="1440"/>
+      <summary>Weather refresh interval in minutes</summary>
+      <description>Minutes between weather updates.</description>
+    </key>
+    <key name="weather-refresh-tick" type="i">
+      <default>0</default>
+      <summary>Weather refresh trigger</summary>
+      <description>Internal counter; increment it to force an immediate weather refresh.</description>
+    </key>
+    <key name="net-refresh-ms" type="i">
+      <default>2500</default>
+      <range min="500" max="10000"/>
+      <summary>Network refresh interval in ms</summary>
+      <description>Milliseconds between network throughput updates.</description>
+    </key>
+    <key name="panel-font-size" type="i">
+      <default>13</default>
+      <range min="8" max="18"/>
+      <summary>Panel font size</summary>
+      <description>Font size in px for the two-column panel indicator. The panel button height follows automatically.</description>
+    </key>
+  </schema>
+</schemalist>
