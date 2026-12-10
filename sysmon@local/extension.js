@@ -454,8 +454,8 @@ export default class SysMon extends Extension {
 
     // 三列网格：箭头 | 数值 | CPU/内存。
     // 箭头必须单独占一列：原来「↑ 16K」是一个 label，右对齐后两个数字宽度
-    // 不同（16K vs 178K），箭头就被挤得左右错位。拆成独立列后 ↑↓ 永远对齐，
-    // 数值右对齐，位数变化时右边界也不动。
+    // 不同（16K vs 178K），箭头就被挤得左右错位。拆成独立列后 ↑↓ 永远对齐。
+    // 数值列左对齐：两行数字起点固定，箭头到数字的间距也就恒定了。
     // 注意：这个 GNOME 版本上 St.BoxLayout 的 vertical 属性不生效（实测三只
     // BoxLayout 全被排成横向），所以用 Clutter.GridLayout 显式指定行列。
     // 面板用主题默认字色（浅色面板上彩色看不清），悬浮窗用彩色。
@@ -499,9 +499,10 @@ export default class SysMon extends Extension {
         // 箭头：右对齐 + 同字号，↑↓ 字符宽度一致，两行必然对齐
         const up = mk('↑', Clutter.ActorAlign.END, netStyle(upColor));
         const down = mk('↓', Clutter.ActorAlign.END, netStyle(downColor));
-        // 数值：右对齐，右边留 padding 把 CPU/内存推远
-        const upVal = mk('–', Clutter.ActorAlign.END, valStyle(upColor));
-        const downVal = mk('–', Clutter.ActorAlign.END, valStyle(downColor));
+        // 数值：左对齐 —— 两行数字起点固定在同一个 x，右边长短不齐无所谓；
+        // 右边留 padding 把 CPU/内存推远（右对齐时箭头到数字的间距会忽大忽小）
+        const upVal = mk('–', Clutter.ActorAlign.START, valStyle(upColor));
+        const downVal = mk('–', Clutter.ActorAlign.START, valStyle(downColor));
         const cpu = mk('CPU –', Clutter.ActorAlign.START, sysStyle);
         const mem = mk('内存 –', Clutter.ActorAlign.START, sysStyle);
 
