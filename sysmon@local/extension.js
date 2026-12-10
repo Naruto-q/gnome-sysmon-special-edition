@@ -86,10 +86,24 @@ function fmtRate(bytesPerSec, thresholdK) {
     // 低于 0.5 KiB/s 视为静止，屏蔽无意义的抖动
     if (k < 0.5)
         return '0K';
-    // 上传通常很小，若一律按阈值截成 0K 就永远看不到数，所以阈值只用来决定 K / M 单位
-    if (k < thresholdK)
-        return `${k < 10 ? k.toFixed(1) : Math.round(k)}K`;
-    return `${(v / 1048576).toFixed(1)}M`;
+    // 上传通常很小，若一律按阈值截成 0K 就永远看不到数，所以阈值只用来决定 K / M 单位。
+    // 结果串一律不超过 5 个字符（"12.3M" 最宽），超了就往 M 走，保证数值列宽度恒定
+    if (k < thresholdK) {
+        const txt = k < 10 ? k.toFixed(1) : String(Math.round(k));
+        if (txt.length <= 4)
+            return `${txt}K`;
+    }
+    const m = v / 1048576;
+    return `${m < 100 ? m.toFixed(1) : Math.round(m)}M`;
+}
+
+// 网速数值统一占 5 个字符宽（最宽的是 "12.3M"），用 U+2007 图空格左补：
+// 它的宽度正好等于一个数字（实测 13px 字号下都是 10px），补齐后
+// 「178K / 14K / 1.2M」在数值列里每一位数字都落在同一列，箭头和 CPU 列也不会左右跳。
+const RATE_CHARS = 5;
+function padRate(text) {
+    const n = RATE_CHARS - text.length;
+    return n > 0 ? '\u2007'.repeat(n) + text : text;
 }
 
 export default class SysMon extends Extension {
@@ -472,7 +486,10 @@ export default class SysMon extends Extension {
         const sysColor = colored ? 'color: rgba(255,255,255,0.85);' : '';
         const padRight = Math.max(2, gap - colGap);
         const netStyle = c => `${c} font-size: ${netSize}px; font-weight: 500;`;
+        // 数值列给一个下限宽度（5 字符 ≈ 4×字号；13px 下实测 51px、14px 下 56px），
+        // 这样即使字体缺 U+2007、或数值里带小数点导致宽度略窄，列宽也恒定
         const valStyle = c => `${c} padding-right: ${padRight}px; ` +
+            `min-width: ${Math.round(netSize * 4)}px; ` +
             `font-size: ${netSize}px; font-weight: 500;`;
         const sysStyle = `${sysColor} font-size: ${sysSize}px; font-weight: 500;`;
 
@@ -499,9 +516,9 @@ export default class SysMon extends Extension {
         // 箭头：右对齐 + 同字号，↑↓ 字符宽度一致，两行必然对齐
         const up = mk('↑', Clutter.ActorAlign.END, netStyle(upColor));
         const down = mk('↓', Clutter.ActorAlign.END, netStyle(downColor));
-        // 数值：右对齐，右边留 padding 把 CPU/内存推远
-        const upVal = mk('–', Clutter.ActorAlign.END, valStyle(upColor));
-        const downVal = mk('–', Clutter.ActorAlign.END, valStyle(downColor));
+        // 数值：右对齐，右边留 padding 把 CPU/内存推远；初值也补齐 5 字符宽
+        const upVal = mk(padRate('–'), Clutter.ActorAlign.END, valStyle(upColor));
+        const downVal = mk(padRate('–'), Clutter.ActorAlign.END, valStyle(downColor));
         const cpu = mk('CPU –', Clutter.ActorAlign.START, sysStyle);
         const mem = mk('内存 –', Clutter.ActorAlign.START, sysStyle);
 
@@ -1245,8 +1262,9 @@ export default class SysMon extends Extension {
 
     // 三列共用一套渲染：箭头固定不动，数值和 CPU/内存各自刷新，谁先到谁刷
     _renderLabels() {
-        const up = this._upTxt ?? '–';
-        const down = this._downTxt ?? '–';
+        // 网速数值补齐到固定宽度：位数变化时列宽不变，箭头/CPU 不会左右跳
+        const up = padRate(this._upTxt ?? '–');
+        const down = padRate(this._downTxt ?? '–');
         const cpu = `CPU ${this._cpuTxt ?? '–'}`;
         const mem = `内存 ${this._memTxt ?? '–'}`;
 
